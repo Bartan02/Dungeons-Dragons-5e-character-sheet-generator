@@ -1,5 +1,7 @@
 package domain
 
+import "strings"
+
 type Character struct{
 	Character_name string `json:"character_name"`
 	Class Class `json:"class"`
@@ -17,6 +19,15 @@ func checkIfError(err *error){
 	if *err != nil {
 		panic(*err)
 	}
+}
+
+func (c *Character) HasSkill(skill string) bool {
+	for _, s := range c.Class.Skills {
+		if strings.EqualFold(s, skill) {
+			return true
+		}
+	}
+	return false
 }
 
 func NewCharacter(character_name string, race_name string, class_name string, level_number int8, ability_strength int8, ability_dexterity int8, ability_constitution int8, ability_intelligence int8, ability_wisdom int8, ability_charisma int8) Character {

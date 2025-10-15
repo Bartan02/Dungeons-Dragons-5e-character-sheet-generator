@@ -4,6 +4,7 @@ import (
 	"badamczyk/dnd/domain"
 	"fmt"
 	"os"
+	"strings"
 )
 
 type ActionType int
@@ -54,4 +55,55 @@ func ExecuteSpellAction(characterName, spellName string, action ActionType) erro
 	}
 
 	return nil
+}
+
+func IsSpellcaster(character *domain.Character) bool {
+	class := strings.ToLower(character.Class.Name)
+	return class == "wizard" || class == "sorcerer" || class == "cleric" || class == "druid" || class == "bard" || class == "warlock"
+}
+
+func GetSpellcastingAbilityFullName(character *domain.Character) string {
+	switch strings.ToLower(character.Class.Name) {
+	case "wizard":
+		return "intelligence"
+	case "cleric", "druid":
+		return "wisdom"
+	case "sorcerer", "warlock", "bard":
+		return "charisma"
+	default:
+		return ""
+	}
+}
+
+func GetSpellcastingAbility(character *domain.Character) string {
+	switch strings.ToLower(character.Class.Name) {
+	case "wizard":
+		return "INT"
+	case "cleric", "druid":
+		return "WIS"
+	case "sorcerer", "warlock", "bard":
+		return "CHA"
+	default:
+		return ""
+	}
+}
+
+func GetSpellSaveDC(character *domain.Character) int8 {
+	ability := GetSpellcastingAbility(character)
+	if ability == "" {
+		return 0
+	}
+	return 8 + character.Level.GetProficiencyBonus() + character.GetAbilityModificator(ability)
+}
+
+func GetSpellAttackBonusString(character *domain.Character) string {
+	ability := GetSpellcastingAbility(character)
+	if ability == "" {
+		return "+0"
+	}
+	value := character.Level.GetProficiencyBonus() + character.GetAbilityModificator(ability)
+	if value >= 0 {
+		return fmt.Sprintf("+%d", value)
+	}
+	return fmt.Sprint(value)
 }

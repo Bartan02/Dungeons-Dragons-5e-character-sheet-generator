@@ -139,7 +139,7 @@ func GetSpellSlots(className string, level int8) map[int8]int8 {
 	}
 
 	// Warlock (Pact Magic) progression table
-	warlockSlots := map[int]struct {
+	warlockSlots := map[int8]struct {
 		SlotLevel int8
 		NumSlots  int8
 	}{
@@ -186,7 +186,6 @@ func GetSpellSlots(className string, level int8) map[int8]int8 {
 		if table, ok := fullCasterSlots[halfLevel]; ok {
 			slots = table
 		}
-		slots[0] = 2
 
 	case "fighter", "rogue":
 		thirdLevel := int8(math.Floor(float64(level) / 3))
@@ -196,7 +195,7 @@ func GetSpellSlots(className string, level int8) map[int8]int8 {
 		slots[0] = 0
 
 	case "warlock":
-		if data, ok := warlockSlots[int(level)]; ok {
+		if data, ok := warlockSlots[int8(level)]; ok {
 			slots[data.SlotLevel] = data.NumSlots
 			slots[0] = 4
 		}

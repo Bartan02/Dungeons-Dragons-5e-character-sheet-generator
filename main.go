@@ -143,24 +143,23 @@ func main() {
 		if(len(character.Equipment.Shield) > 0){
 			fmt.Printf("Shield: %s\n", character.Equipment.Shield)
 		}
-		if len(character.SpellSlots) > 0 {
+		if len(character.SpellSlots) > 0 && !(len(character.SpellSlots) == 1 && character.SpellSlots[0] == 0) {
 			fmt.Println("Spell slots:")
-			for i := 0; i <= 9; i++ {
+			for i := int8(0); i <= 9; i++ {
 				if slots, ok := character.SpellSlots[int8(i)]; ok {
-					if i == 0 {
-						fmt.Printf("  Level 0: %d\n", slots)
-					} else {
-						fmt.Printf("  Level %d: %d\n", i, slots)
-					}
+					fmt.Printf("  Level %d: %d\n", i, slots)
 				}
 			}
 		}
-		if len(character.LearnedSpells) > 0 {
-			fmt.Printf("Spellcasting ability: %s\n", character.LearnedSpells[0])
-		} else if len(character.PreparedSpells) > 0 {
-			fmt.Printf("Spellcasting ability: %s\n", character.PreparedSpells[0])
+		if services.IsSpellcaster(&character) {
+			fmt.Printf("Spellcasting ability: %s\n", services.GetSpellcastingAbilityFullName(&character))
+			fmt.Printf("Spell save DC: %d\n", services.GetSpellSaveDC(&character))
+			fmt.Printf("Spell attack bonus: %s\n", services.GetSpellAttackBonusString(&character))
 		}
-	
+		fmt.Printf("Armor class: %d\n", services.GetArmorClass(&character))
+		fmt.Printf("Initiative bonus: %d\n", services.GetInitiative(&character))
+		fmt.Printf("Passive perception: %d\n", services.GetPassivePerception(&character))
+
 		os.Exit(0)
 
 	case "list":
