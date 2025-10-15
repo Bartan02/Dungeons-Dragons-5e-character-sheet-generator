@@ -3,7 +3,7 @@ package domain
 import "math"
 import "fmt"
 
-func (character Character) GetAbilityScore(ability_name string) int8{
+func (character *Character) GetAbilityScore(ability_name string) int8{
 	if value, isMapContainsKey := character.Race.Ability_scores_increase[ability_name]; isMapContainsKey {
 		return character.Ability_scores[ability_name] + value
 	}

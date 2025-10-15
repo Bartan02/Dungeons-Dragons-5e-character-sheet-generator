@@ -15,8 +15,8 @@ type Spell struct {
 	Classes []string `json:"classes"`
 }
 
-func LearnSpell(ch *Character, spell Spell) error {
-	className := ch.Class.Name
+func (character *Character) LearnSpell(spell Spell) error {
+	className := character.Class.Name
 
 	if !contains(spell.Classes, className) {
 		fmt.Println("this class can't cast spells")
@@ -28,24 +28,24 @@ func LearnSpell(ch *Character, spell Spell) error {
 		os.Exit(1)
 	}
 
-	if ch.Level.Level < spell.Level {
-		fmt.Printf("%s cannot learn level %d spells at level %d\n", ch.Character_name, spell.Level, ch.Level.Level)
+	if character.Level.Level < spell.Level {
+		fmt.Printf("%s cannot learn level %d spells at level %d\n", character.Character_name, spell.Level, character.Level.Level)
 		os.Exit(1)
 	}
 
-	for _, s := range ch.LearnedSpells {
+	for _, s := range character.LearnedSpells {
 		if strings.EqualFold(s, spell.Name) {
-			fmt.Printf("%s already knows %s\n", ch.Character_name, spell.Name)
+			fmt.Printf("%s already knows %s\n", character.Character_name, spell.Name)
 			os.Exit(1)
 		}
 	}
 
-	ch.LearnedSpells = append(ch.LearnedSpells, spell.Name)
+	character.LearnedSpells = append(character.LearnedSpells, spell.Name)
 	return nil
 }
 
-func PrepareSpell(ch *Character, spell Spell) error {
-	className := ch.Class.Name
+func (character *Character) PrepareSpell(spell Spell) error {
+	className := character.Class.Name
 
 	if !contains(spell.Classes, className) {
 		fmt.Println("this class can't cast spells")
@@ -57,19 +57,19 @@ func PrepareSpell(ch *Character, spell Spell) error {
 		os.Exit(1)
 	}
 
-	if ch.Level.GetLevel() < spell.Level {
-		fmt.Printf("%s cannot prepare level %d spells at level %d\n", ch.Character_name, spell.Level, ch.Level.Level)
+	if character.Level.GetLevel() < spell.Level {
+		fmt.Printf("%s cannot prepare level %d spells at level %d\n", character.Character_name, spell.Level, character.Level.Level)
 		os.Exit(1)
 	}
 
-	for _, s := range ch.PreparedSpells {
+	for _, s := range character.PreparedSpells {
 		if strings.EqualFold(s, spell.Name) {
-			fmt.Printf("%s already prepared %s\n", ch.Character_name, spell.Name)
+			fmt.Printf("%s already prepared %s\n", character.Character_name, spell.Name)
 			os.Exit(1)
 		}
 	}
 
-	ch.PreparedSpells = append(ch.PreparedSpells, spell.Name)
+	character.PreparedSpells = append(character.PreparedSpells, spell.Name)
 	return nil
 }
 
@@ -102,9 +102,9 @@ func LoadSpellsCSV(path string) ([]Spell, error) {
 	return spells, nil
 }
 
-func (c *Character) GetMaxSpellSlotLevel() int8 {
+func (character *Character) GetMaxSpellSlotLevel() int8 {
 	max := int8(0)
-	for level := range c.SpellSlots {
+	for level := range character.SpellSlots {
 		if level > max {
 			max = level
 		}

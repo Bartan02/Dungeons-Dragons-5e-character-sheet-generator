@@ -2,12 +2,12 @@ package domain
 
 import "strings"
 
-func (c *Character) GetArmorClass() int8 {
-	dexMod := c.GetAbilityModificator("DEX")
+func (character *Character) GetArmorClass() int8 {
+	dexMod := character.GetAbilityModificator("DEX")
 	ac := int8(10)
 
-	armor := strings.ToLower(c.Equipment.Armor)
-	shield := strings.ToLower(c.Equipment.Shield)
+	armor := strings.ToLower(character.Equipment.Armor)
+	shield := strings.ToLower(character.Equipment.Shield)
 
 	switch armor {
 	case "leather armor":
@@ -51,6 +51,13 @@ func (c *Character) GetArmorClass() int8 {
 		ac = 18
 	default: // unarmored
 		ac = 10 + dexMod
+
+		switch strings.ToLower(character.Class.Name) {
+		case "barbarian":
+			ac = 10 + dexMod + character.GetAbilityModificator("CON")
+		case "monk":
+			ac = 10 + dexMod + character.GetAbilityModificator("WIS")
+		}
 	}
 
 	if shield != "" {

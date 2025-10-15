@@ -1,7 +1,6 @@
 package services
 
 import (
-	"badamczyk/dnd/domain"
 	"fmt"
 )
 
@@ -12,13 +11,13 @@ func EquipItem(name, weapon, armor, shield, slot string) error {
 	}
 
 	if weapon != "" {
-		if err := domain.EquipWeapon(character, weapon, slot); err != nil {
+		if err := character.EquipWeapon(weapon, slot); err != nil {
 			return err
 		}
 	} else if armor != "" {
-		domain.EquipArmor(character, armor)
+		character.EquipArmor(armor)
 	} else if shield != "" {
-		domain.EquipShield(character, shield)
+		character.EquipShield(shield)
 	} else {
 		return fmt.Errorf("must specify one of -weapon, -armor, or -shield")
 	}

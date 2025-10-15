@@ -11,18 +11,18 @@ type Equipment struct {
 	Shield  string
 }
 
-func EnsureEquipment(character *Character) {
+func (character *Character) EnsureEquipment() {
 	if character.Equipment.Weapons == nil {
 		character.Equipment.Weapons = make(map[string]string)
 	}
 }
 
-func EquipWeapon(character *Character, weaponName string, slot string) error {
+func (character *Character) EquipWeapon( weaponName string, slot string) error {
 	if slot == "" {
 		return fmt.Errorf("weapon equip requires a slot (e.g. main/offhand)")
 	}
 
-	EnsureEquipment(character)
+	character.EnsureEquipment()
 
 	if existing, exists := character.Equipment.Weapons[slot]; exists && existing != "" {
 		fmt.Printf("%s already occupied", slot)
@@ -34,14 +34,12 @@ func EquipWeapon(character *Character, weaponName string, slot string) error {
 	return nil
 }
 
-func EquipArmor(character *Character, armorName string) {
-	EnsureEquipment(character)
+func (character *Character) EquipArmor(armorName string) {
 	character.Equipment.Armor = armorName
 	fmt.Printf("Equipped armor %s\n", armorName)
 }
 
-func EquipShield(character *Character, shieldName string) {
-	EnsureEquipment(character)
+func (character *Character) EquipShield(shieldName string) {
 	character.Equipment.Shield = shieldName
 	fmt.Printf("Equipped shield %s\n", shieldName)
 }

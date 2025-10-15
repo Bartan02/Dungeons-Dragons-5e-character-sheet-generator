@@ -15,7 +15,7 @@ const (
 )
 
 func ExecuteSpellAction(characterName, spellName string, action ActionType) error {
-	ch, err := LoadCharacter(characterName)
+	character, err := LoadCharacter(characterName)
 	if err != nil {
 		return err
 	}
@@ -30,7 +30,7 @@ func ExecuteSpellAction(characterName, spellName string, action ActionType) erro
 		return fmt.Errorf("spell %q not found", spellName)
 	}
 
-	maxSlotLevel := ch.GetMaxSpellSlotLevel()
+	maxSlotLevel := character.GetMaxSpellSlotLevel()
 
     if spell.Level > maxSlotLevel {
         fmt.Println("the spell has higher level than the available spell slots")
@@ -39,18 +39,20 @@ func ExecuteSpellAction(characterName, spellName string, action ActionType) erro
 
 	switch action {
 	case LearnAction:
-		if err := domain.LearnSpell(ch, *spell); err != nil {
+		if err := character.LearnSpell(*spell); err != nil {
 			return err
 		}
+		fmt.Printf("Learned spell %s\n", spellName)
 	case PrepareAction:
-		if err := domain.PrepareSpell(ch, *spell); err != nil {
+		if err := character.PrepareSpell(*spell); err != nil {
 			return err
 		}
+		fmt.Printf("Prepared spell %s\n", spellName)
 	default:
 		return fmt.Errorf("unknown spell action")
 	}
 
-	if err := SaveCharacter(*ch); err != nil {
+	if err := SaveCharacter(*character); err != nil {
 		return fmt.Errorf("failed to save character: %v", err)
 	}
 
