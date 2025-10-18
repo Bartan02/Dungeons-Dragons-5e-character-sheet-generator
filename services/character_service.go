@@ -10,8 +10,17 @@ import (
 )
 
 func CreateNewCharacter(name string, race string, class string, level int8, str int8, dex int8, con int8, intt int8, wis int8, cha int8) {
+	dir := "infrastructure/characters"
+    os.MkdirAll(dir, os.ModePerm)
+    filename := fmt.Sprintf("%s/%s.json", dir, name)
+    if _, err := os.Stat(filename); err == nil {
+        fmt.Printf("Character %s already exists!\n", name)
+        os.Exit(1)
+    } else if !os.IsNotExist(err) {
+        fmt.Printf("Error checking character: %v\n", err)
+        os.Exit(1)
+    }
 	newCharacter := domain.NewCharacter(name, race, class, level, str, dex, con, intt, wis, cha)
-	os.MkdirAll("infrastructure/characters", os.ModePerm)
 	SaveCharacter(newCharacter)
 	fmt.Printf("saved character %s", name)
 }
@@ -39,10 +48,10 @@ func ViewCharacter(name string) {
 	allSkills := strings.Join(character.Class.Skills[:], ", ")
 	fmt.Printf("Skill proficiencies: %s\n", allSkills)
 	for slot, weapon := range character.Equipment.Weapons {
-		fmt.Printf("%s: %s\n", strings.ToUpper(slot[:1]) + slot[1:], weapon)
+		fmt.Printf("%s: %s\n", strings.ToUpper(slot[:1]) + slot[1:], weapon.Name)
 	}
-	if(len(character.Equipment.Armor) > 0){
-		fmt.Printf("Armor: %s\n", character.Equipment.Armor)
+	if(len(character.Equipment.Armor.Name) > 0){
+		fmt.Printf("Armor: %s\n", character.Equipment.Armor.Name)
 	}
 	if(len(character.Equipment.Shield) > 0){
 		fmt.Printf("Shield: %s\n", character.Equipment.Shield)

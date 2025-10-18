@@ -14,22 +14,35 @@ const (
 	PrepareAction
 )
 
-func ExecuteSpellAction(characterName, spellName string, action ActionType) error {
+func ExecuteSpellAction(characterName, spellName string, action ActionType, useApi bool) error {
 	character, err := LoadCharacter(characterName)
 	if err != nil {
 		return err
 	}
 
-	spells, err := domain.LoadSpellsCSV("databases/5e-SRD-Spells.csv")
-	if err != nil {
-		return fmt.Errorf("failed to load spells: %v", err)
+	var spell domain.Spell
+
+	if useApi{
+		
+		spell.Name = spellName
+		spell, err = FetchSpellFromAPI(spell)
+		if err != nil {
+			return err
+		}
+	} else {
+		spells, err := domain.LoadSpellsCSV("databases/5e-SRD-Spells.csv")
+		if err != nil {
+			return fmt.Errorf("failed to load spells: %v", err)
+		}
+
+		soughtSpell, found := domain.FindSpell(spells, spellName)
+		if !found {
+			return fmt.Errorf("spell %q not found", spellName)
+		}
+		spell = *soughtSpell
 	}
 
-	spell, found := domain.FindSpell(spells, spellName)
-	if !found {
-		return fmt.Errorf("spell %q not found", spellName)
-	}
-
+	
 	maxSlotLevel := character.GetMaxSpellSlotLevel()
 
     if spell.Level > maxSlotLevel {
@@ -39,12 +52,12 @@ func ExecuteSpellAction(characterName, spellName string, action ActionType) erro
 
 	switch action {
 	case LearnAction:
-		if err := character.LearnSpell(*spell); err != nil {
+		if err := character.LearnSpell(spell); err != nil {
 			return err
 		}
 		fmt.Printf("Learned spell %s\n", spellName)
 	case PrepareAction:
-		if err := character.PrepareSpell(*spell); err != nil {
+		if err := character.PrepareSpell(spell); err != nil {
 			return err
 		}
 		fmt.Printf("Prepared spell %s\n", spellName)

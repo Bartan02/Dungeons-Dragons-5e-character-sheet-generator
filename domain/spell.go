@@ -13,6 +13,8 @@ type Spell struct {
 	Name    string `json:"name"`
 	Level   int8 `json:"level"`
 	Classes []string `json:"classes"`
+	School string `json:"school,omitempty"`
+	Range  string `json:"range,omitempty"`
 }
 
 func (character *Character) LearnSpell(spell Spell) error {

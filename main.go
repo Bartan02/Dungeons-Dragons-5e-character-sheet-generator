@@ -1,10 +1,10 @@
 package main
 
 import (
-	"badamczyk/dnd/services"
 	"flag"
 	"fmt"
 	"os"
+	"badamczyk/dnd/services"
 )
 
 func usage() {
@@ -111,6 +111,7 @@ func main() {
 		armor  := equipCmd.String("armor", "", "armor name (optional)")
 		shield := equipCmd.String("shield", "", "shield name (optional)")
 		slot   := equipCmd.String("slot", "", "weapon slot (e.g. main/offhand)")
+		useAPI := equipCmd.Bool("api", false, "fetch item details from D&D API")
 		err := equipCmd.Parse(os.Args[2:])
 
 		if *name == "" || err != nil {
@@ -118,7 +119,7 @@ func main() {
 			os.Exit(2)
 		}
 
-		if err := services.EquipItem(*name, *weapon, *armor, *shield, *slot); err != nil {
+		if err := services.EquipItem(*name, *weapon, *armor, *shield, *slot, *useAPI); err != nil {
 			fmt.Println("Error:", err)
 			os.Exit(1)
 		}
@@ -129,6 +130,7 @@ func main() {
 		learnCmd := flag.NewFlagSet("learn-spell", flag.ExitOnError)
 		name := learnCmd.String("name", "", "character name (required)")
 		spellName := learnCmd.String("spell", "", "spell name (required)")
+		useAPI := learnCmd.Bool("api", false, "fetch item details from D&D API")
 		learnCmd.Parse(os.Args[2:])
 
 		if *name == "" || *spellName == "" {
@@ -136,7 +138,7 @@ func main() {
 			os.Exit(2)
 		}
 
-		if err := services.ExecuteSpellAction(*name, *spellName, services.LearnAction); err != nil {
+		if err := services.ExecuteSpellAction(*name, *spellName, services.LearnAction, *useAPI); err != nil {
 			fmt.Println("Error:", err)
 			os.Exit(2)
 		}
@@ -147,6 +149,7 @@ func main() {
 		prepareCmd := flag.NewFlagSet("prepare-spell", flag.ExitOnError)
 		name := prepareCmd.String("name", "", "character name (required)")
 		spellName := prepareCmd.String("spell", "", "spell name (required)")
+		useAPI := prepareCmd.Bool("api", false, "fetch item details from D&D API")
 		prepareCmd.Parse(os.Args[2:])
 
 		if *name == "" || *spellName == "" {
@@ -154,7 +157,7 @@ func main() {
 			os.Exit(2)
 		}
 
-		if err := services.ExecuteSpellAction(*name, *spellName, services.PrepareAction); err != nil {
+		if err := services.ExecuteSpellAction(*name, *spellName, services.PrepareAction, *useAPI); err != nil {
 			fmt.Println("Error:", err)
 			os.Exit(2)
 		}

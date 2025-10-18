@@ -2,11 +2,28 @@ package domain
 
 import "strings"
 
+type ArmorClass struct {
+	Base int8 `json:"base,omitempty"`
+	DexBonus bool `json:"dex_bonus,omitempty"`
+}
+
+type Armor struct {
+	Name string `json:"name"`
+	ArmorClass ArmorClass `json:"armor_class,omitempty"`
+}
+
 func (character *Character) GetArmorClass() int8 {
 	dexMod := character.GetAbilityModificator("DEX")
 	ac := int8(10)
 
-	armor := strings.ToLower(character.Equipment.Armor)
+	if character.Equipment.Armor.ArmorClass != (ArmorClass{}) {
+		if character.Equipment.Armor.ArmorClass.DexBonus {
+			return character.Equipment.Armor.ArmorClass.Base + dexMod
+		}
+		return character.Equipment.Armor.ArmorClass.Base
+	}
+
+	armor := strings.ToLower(character.Equipment.Armor.Name)
 	shield := strings.ToLower(character.Equipment.Shield)
 
 	switch armor {
