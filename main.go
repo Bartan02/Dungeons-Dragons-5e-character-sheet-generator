@@ -13,12 +13,13 @@ func usage() {
   %s view -name CHARACTER_NAME
   %s list
   %s delete -name CHARACTER_NAME
-  %s equip -name CHARACTER_NAME -weapon WEAPON_NAME -slot SLOT
-  %s equip -name CHARACTER_NAME -armor ARMOR_NAME
+  %s equip -name CHARACTER_NAME -weapon WEAPON_NAME -slot SLOT -api (optional)
+  %s equip -name CHARACTER_NAME -armor ARMOR_NAME -api (optional)
   %s equip -name CHARACTER_NAME -shield SHIELD_NAME
-  %s learn-spell -name CHARACTER_NAME -spell SPELL_NAME
-  %s prepare-spell -name CHARACTER_NAME -spell SPELL_NAME 
-`, os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0])
+  %s learn-spell -name CHARACTER_NAME -spell SPELL_NAME -api (optional)
+  %s prepare-spell -name CHARACTER_NAME -spell SPELL_NAME -api (optional)
+  %s serve
+`, os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0])
 }
 
 func main() {
@@ -163,6 +164,8 @@ func main() {
 		}
 	
 		os.Exit(0)
+	case "serve":
+		services.ServeBackend()
 
 	default:
 		usage()

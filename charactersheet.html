@@ -3,11 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="normalize.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="frontend_files/normalize.css">
+    <link rel="stylesheet" href="frontend_files/style.css">
     <title>MPP Character Sheet</title>
 </head>
 <body>
+  <div>
+    <h1> Select character: </h1>
+    <ul id="character-list">
+    </ul>
+  </div>
     <form class="charsheet">
   <header>
     <section class="charname">
@@ -373,5 +378,7 @@
     </section>
   </main>
 </form>
+<script src="frontend_files/character_list.js"></script>
+<script src="frontend_files/character_display.js"></script>
 </body>
 </html>
