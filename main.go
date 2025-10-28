@@ -1,10 +1,10 @@
 package main
 
 import (
+	"badamczyk/dnd/services"
 	"flag"
 	"fmt"
 	"os"
-	"badamczyk/dnd/services"
 )
 
 func usage() {
@@ -22,101 +22,93 @@ func usage() {
 `, os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0], os.Args[0])
 }
 
+func requireFields(fields map[string]string) bool {
+	for key, value := range fields {
+		if value == "" {
+			fmt.Printf("%s is required\n", key)
+			return false
+		}
+	}
+	return true
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		usage()
 		os.Exit(2)
 	}
+
 	cmd := os.Args[1]
-
 	switch cmd {
+
 	case "create":
-		isFinalErrorPrompt := false
 		createCmd := flag.NewFlagSet("create", flag.ExitOnError)
-		name  := createCmd.String("name", "", "character name (required)")
-		race  := createCmd.String("race", "", "character race (required)")
-		class := createCmd.String("class", "", "character class (required)")
-		level := createCmd.Int("level", 1, "character level (required)")
-		str := createCmd.Int("str", 10, "strength score (required)")
-		dex := createCmd.Int("dex", 10, "dexterity score (required)")
-		con := createCmd.Int("con", 13, "constitution score (required)")
-		intt := createCmd.Int("int", 8, "intelligence score (required)")
-		wis := createCmd.Int("wis", 12, "wisdom score (required)")
-		cha := createCmd.Int("cha", 15, "charisma score (required)")
-		err := createCmd.Parse(os.Args[2:])
-		
-		if *name == "" || err != nil {
-			fmt.Println("name is required")
-			isFinalErrorPrompt = true
-		}
+		name := createCmd.String("name", "", "character name")
+		race := createCmd.String("race", "", "character race")
+		class := createCmd.String("class", "", "character class")
+		level := createCmd.Int("level", 1, "level")
+		str := createCmd.Int("str", 10, "strength")
+		dex := createCmd.Int("dex", 10, "dexterity")
+		con := createCmd.Int("con", 13, "constitution")
+		intt := createCmd.Int("int", 8, "intelligence")
+		wis := createCmd.Int("wis", 12, "wisdom")
+		cha := createCmd.Int("cha", 15, "charisma")
+		createCmd.Parse(os.Args[2:])
 
-		if *race == "" || err != nil {
-			fmt.Println("race is required")
-			isFinalErrorPrompt = true
-		}
-
-		if *class == "" || err != nil {
-			fmt.Println("class is required")
-			isFinalErrorPrompt = true
-		}
-
-		if isFinalErrorPrompt {
-			fmt.Println("ERROR | Characted not created. Missing some arguments.")
+		if !requireFields(map[string]string{
+			"name":  *name,
+			"race":  *race,
+			"class": *class,
+		}) {
+			fmt.Println("ERROR | Character not created. Missing required arguments.")
 			createCmd.Usage()
 			os.Exit(2)
 		}
 
-		services.CreateNewCharacter(*name, *race, *class, int8(*level), int8(*str), int8(*dex), int8(*con), int8(*intt), int8(*wis), int8(*cha))
-		
+		services.CreateNewCharacter(*name, *race, *class,
+			int8(*level), int8(*str), int8(*dex), int8(*con),
+			int8(*intt), int8(*wis), int8(*cha))
 		os.Exit(0)
 
 	case "view":
 		viewCmd := flag.NewFlagSet("view", flag.ExitOnError)
-		name  := viewCmd.String("name", "", "character name (required)")
-		err := viewCmd.Parse(os.Args[2:])
+		name := viewCmd.String("name", "", "character name")
+		viewCmd.Parse(os.Args[2:])
 
-		if *name == "" || err != nil {
-			fmt.Println("name is required")
+		if !requireFields(map[string]string{"name": *name}) {
 			os.Exit(2)
 		}
 
 		services.ViewCharacter(*name)
-
 		os.Exit(0)
 
 	case "list":
-		
 		services.ListCharacters()
-
 		os.Exit(0)
 
 	case "delete":
-		deleteCmd := flag.NewFlagSet("delete", flag.ContinueOnError)
-		deleteCmd.SetOutput(os.Stdout)
-		name := deleteCmd.String("name", "", "character name (required)")
-		err := deleteCmd.Parse(os.Args[2:])
+		deleteCmd := flag.NewFlagSet("delete", flag.ExitOnError)
+		name := deleteCmd.String("name", "", "character name")
+		deleteCmd.Parse(os.Args[2:])
 
-		if *name == "" || err != nil {
-			fmt.Println("name is required")
+		if !requireFields(map[string]string{"name": *name}) {
 			os.Exit(2)
 		}
 
 		services.DeleteCharacter(*name)
-
 		os.Exit(0)
 
 	case "equip":
 		equipCmd := flag.NewFlagSet("equip", flag.ExitOnError)
-		name   := equipCmd.String("name", "", "character name (required)")
-		weapon := equipCmd.String("weapon", "", "weapon name (optional)")
-		armor  := equipCmd.String("armor", "", "armor name (optional)")
-		shield := equipCmd.String("shield", "", "shield name (optional)")
-		slot   := equipCmd.String("slot", "", "weapon slot (e.g. main/offhand)")
-		useAPI := equipCmd.Bool("api", false, "fetch item details from D&D API")
-		err := equipCmd.Parse(os.Args[2:])
+		name := equipCmd.String("name", "", "character name")
+		weapon := equipCmd.String("weapon", "", "weapon")
+		armor := equipCmd.String("armor", "", "armor")
+		shield := equipCmd.String("shield", "", "shield")
+		slot := equipCmd.String("slot", "", "slot (main/offhand)")
+		useAPI := equipCmd.Bool("api", false, "use D&D API")
+		equipCmd.Parse(os.Args[2:])
 
-		if *name == "" || err != nil {
-			fmt.Println("name is required")
+		if !requireFields(map[string]string{"name": *name}) {
 			os.Exit(2)
 		}
 
@@ -124,46 +116,30 @@ func main() {
 			fmt.Println("Error:", err)
 			os.Exit(1)
 		}
-
 		os.Exit(0)
 
-	case "learn-spell":
-		learnCmd := flag.NewFlagSet("learn-spell", flag.ExitOnError)
-		name := learnCmd.String("name", "", "character name (required)")
-		spellName := learnCmd.String("spell", "", "spell name (required)")
-		useAPI := learnCmd.Bool("api", false, "fetch item details from D&D API")
-		learnCmd.Parse(os.Args[2:])
+	case "learn-spell", "prepare-spell":
+		cmdSet := flag.NewFlagSet(cmd, flag.ExitOnError)
+		name := cmdSet.String("name", "", "character name")
+		spellName := cmdSet.String("spell", "", "spell name")
+		useAPI := cmdSet.Bool("api", false, "use D&D API")
+		cmdSet.Parse(os.Args[2:])
 
-		if *name == "" || *spellName == "" {
-			fmt.Println("name and spell are required")
+		if !requireFields(map[string]string{"name": *name, "spell": *spellName}) {
 			os.Exit(2)
 		}
 
-		if err := services.ExecuteSpellAction(*name, *spellName, services.LearnAction, *useAPI); err != nil {
+		action := services.LearnAction
+		if cmd == "prepare-spell" {
+			action = services.PrepareAction
+		}
+
+		if err := services.ExecuteSpellAction(*name, *spellName, action, *useAPI); err != nil {
 			fmt.Println("Error:", err)
 			os.Exit(2)
 		}
-
 		os.Exit(0)
 
-	case "prepare-spell":
-		prepareCmd := flag.NewFlagSet("prepare-spell", flag.ExitOnError)
-		name := prepareCmd.String("name", "", "character name (required)")
-		spellName := prepareCmd.String("spell", "", "spell name (required)")
-		useAPI := prepareCmd.Bool("api", false, "fetch item details from D&D API")
-		prepareCmd.Parse(os.Args[2:])
-
-		if *name == "" || *spellName == "" {
-			fmt.Println("name and spell are required")
-			os.Exit(2)
-		}
-
-		if err := services.ExecuteSpellAction(*name, *spellName, services.PrepareAction, *useAPI); err != nil {
-			fmt.Println("Error:", err)
-			os.Exit(2)
-		}
-	
-		os.Exit(0)
 	case "serve":
 		services.ServeBackend()
 

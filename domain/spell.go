@@ -1,24 +1,22 @@
 package domain
 
 import (
-	"encoding/csv"
 	"fmt"
-	"os"
-	"strconv"
-	"strings"
 	"math"
+	"os"
+	"strings"
 )
 
 type Spell struct {
-	Name    string `json:"name"`
-	Level   int8 `json:"level"`
+	Name    string   `json:"name"`
+	Level   int8     `json:"level"`
 	Classes []string `json:"classes"`
-	School string `json:"school,omitempty"`
-	Range  string `json:"range,omitempty"`
+	School  string   `json:"school,omitempty"`
+	Range   string   `json:"range,omitempty"`
 }
 
-func (character *Character) LearnSpell(spell Spell) error {
-	className := character.Class.Name
+func (c *Character) LearnSpell(spell Spell) error {
+	className := c.Class.Name
 
 	if !contains(spell.Classes, className) {
 		fmt.Println("this class can't cast spells")
@@ -30,24 +28,24 @@ func (character *Character) LearnSpell(spell Spell) error {
 		os.Exit(1)
 	}
 
-	if character.Level.Level < spell.Level {
-		fmt.Printf("%s cannot learn level %d spells at level %d\n", character.Character_name, spell.Level, character.Level.Level)
+	if c.Level.Level < spell.Level {
+		fmt.Printf("%s cannot learn level %d spells at level %d\n", c.CharacterName, spell.Level, c.Level.Level)
 		os.Exit(1)
 	}
 
-	for _, s := range character.LearnedSpells {
+	for _, s := range c.LearnedSpells {
 		if strings.EqualFold(s, spell.Name) {
-			fmt.Printf("%s already knows %s\n", character.Character_name, spell.Name)
+			fmt.Printf("%s already knows %s\n", c.CharacterName, spell.Name)
 			os.Exit(1)
 		}
 	}
 
-	character.LearnedSpells = append(character.LearnedSpells, spell.Name)
+	c.LearnedSpells = append(c.LearnedSpells, spell.Name)
 	return nil
 }
 
-func (character *Character) PrepareSpell(spell Spell) error {
-	className := character.Class.Name
+func (c *Character) PrepareSpell(spell Spell) error {
+	className := c.Class.Name
 
 	if !contains(spell.Classes, className) {
 		fmt.Println("this class can't cast spells")
@@ -59,59 +57,30 @@ func (character *Character) PrepareSpell(spell Spell) error {
 		os.Exit(1)
 	}
 
-	if character.Level.GetLevel() < spell.Level {
-		fmt.Printf("%s cannot prepare level %d spells at level %d\n", character.Character_name, spell.Level, character.Level.Level)
+	if c.Level.GetLevel() < spell.Level {
+		fmt.Printf("%s cannot prepare level %d spells at level %d\n", c.CharacterName, spell.Level, c.Level.Level)
 		os.Exit(1)
 	}
 
-	for _, s := range character.PreparedSpells {
+	for _, s := range c.PreparedSpells {
 		if strings.EqualFold(s, spell.Name) {
-			fmt.Printf("%s already prepared %s\n", character.Character_name, spell.Name)
+			fmt.Printf("%s already prepared %s\n", c.CharacterName, spell.Name)
 			os.Exit(1)
 		}
 	}
 
-	character.PreparedSpells = append(character.PreparedSpells, spell.Name)
+	c.PreparedSpells = append(c.PreparedSpells, spell.Name)
 	return nil
 }
 
-func LoadSpellsCSV(path string) ([]Spell, error) {
-	file, err := os.Open(path)
-	if err != nil {
-		return nil, fmt.Errorf("could not open spell CSV: %v", err)
-	}
-	defer file.Close()
-
-	reader := csv.NewReader(file)
-	records, err := reader.ReadAll()
-	if err != nil {
-		return nil, fmt.Errorf("could not read spell CSV: %v", err)
-	}
-
-	var spells []Spell
-	for i, rec := range records {
-		if i == 0 {
-			continue
-		}
-		level, _ := strconv.Atoi(strings.TrimSpace(rec[1]))
-		spell := Spell{
-			Name:    strings.TrimSpace(rec[0]),
-			Level:   int8(level),
-			Classes: splitAndTrim(rec[2]),
-		}
-		spells = append(spells, spell)
-	}
-	return spells, nil
-}
-
-func (character *Character) GetMaxSpellSlotLevel() int8 {
-	max := int8(0)
-	for level := range character.SpellSlots {
-		if level > max {
-			max = level
+func (c *Character) GetMaxSpellSlotLevel() int8 {
+	MaxSpellSlotLevel := int8(0)
+	for level := range c.SpellSlots {
+		if level > MaxSpellSlotLevel {
+			MaxSpellSlotLevel = level
 		}
 	}
-	return max
+	return MaxSpellSlotLevel
 }
 
 func GetSpellSlots(className string, level int8) map[int8]int8 {
@@ -179,7 +148,7 @@ func GetSpellSlots(className string, level int8) map[int8]int8 {
 			slots[0] = 5
 		case "sorcerer":
 			slots[0] = 6
-		case "bard":
+		default:
 			slots[0] = 4
 		}
 
@@ -197,7 +166,7 @@ func GetSpellSlots(className string, level int8) map[int8]int8 {
 		slots[0] = 0
 
 	case "warlock":
-		if data, ok := warlockSlots[int8(level)]; ok {
+		if data, ok := warlockSlots[level]; ok {
 			slots[data.SlotLevel] = data.NumSlots
 			slots[0] = 4
 		}
@@ -216,18 +185,6 @@ func FindSpell(spells []Spell, name string) (*Spell, bool) {
 		}
 	}
 	return nil, false
-}
-
-func splitAndTrim(s string) []string {
-	parts := strings.Split(s, ",")
-	var result []string
-	for _, p := range parts {
-		trimmed := strings.TrimSpace(p)
-		if trimmed != "" {
-			result = append(result, trimmed)
-		}
-	}
-	return result
 }
 
 func isPreparedCaster(class string) bool {

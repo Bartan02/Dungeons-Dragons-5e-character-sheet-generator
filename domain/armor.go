@@ -2,29 +2,29 @@ package domain
 
 import "strings"
 
-type ArmorClass struct {
-	Base int8 `json:"base,omitempty"`
-	DexBonus bool `json:"dex_bonus,omitempty"`
-}
-
 type Armor struct {
-	Name string `json:"name"`
+	Name       string     `json:"name"`
 	ArmorClass ArmorClass `json:"armor_class,omitempty"`
 }
 
-func (character *Character) GetArmorClass() int8 {
-	dexMod := character.GetAbilityModificator("DEX")
+type ArmorClass struct {
+	Base     int8 `json:"base,omitempty"`
+	DexBonus bool `json:"dex_bonus,omitempty"`
+}
+
+func (c *Character) GetArmorClass() int8 {
+	dexMod := c.GetAbilityModificator("DEX", true)
 	ac := int8(10)
 
-	if character.Equipment.Armor.ArmorClass != (ArmorClass{}) {
-		if character.Equipment.Armor.ArmorClass.DexBonus {
-			return character.Equipment.Armor.ArmorClass.Base + dexMod
+	if c.Equipment.Armor.ArmorClass != (ArmorClass{}) {
+		if c.Equipment.Armor.ArmorClass.DexBonus {
+			return c.Equipment.Armor.ArmorClass.Base + dexMod
 		}
-		return character.Equipment.Armor.ArmorClass.Base
+		return c.Equipment.Armor.ArmorClass.Base
 	}
 
-	armor := strings.ToLower(character.Equipment.Armor.Name)
-	shield := strings.ToLower(character.Equipment.Shield)
+	armor := strings.ToLower(c.Equipment.Armor.Name)
+	shield := strings.ToLower(c.Equipment.Shield)
 
 	switch armor {
 	case "leather armor":
@@ -34,29 +34,16 @@ func (character *Character) GetArmorClass() int8 {
 	case "studded leather":
 		ac = 12 + dexMod
 	case "hide":
-		if dexMod > 2 {
-			dexMod = 2
-		}
+		dexMod = checkDexMod(dexMod)
 		ac = 12 + dexMod
 	case "chain shirt":
-		if dexMod > 2 {
-			dexMod = 2
-		}
+		dexMod = checkDexMod(dexMod)
 		ac = 13 + dexMod
-	case "scale mail":
-		if dexMod > 2 {
-			dexMod = 2
-		}
-		ac = 14 + dexMod
-	case "breastplate":
-		if dexMod > 2 {
-			dexMod = 2
-		}
+	case "scale mail", "breastplate":
+		dexMod = checkDexMod(dexMod)
 		ac = 14 + dexMod
 	case "half plate":
-		if dexMod > 2 {
-			dexMod = 2
-		}
+		dexMod = checkDexMod(dexMod)
 		ac = 15 + dexMod
 	case "ring mail":
 		ac = 14
@@ -68,12 +55,11 @@ func (character *Character) GetArmorClass() int8 {
 		ac = 18
 	default: // unarmored
 		ac = 10 + dexMod
-
-		switch strings.ToLower(character.Class.Name) {
+		switch strings.ToLower(c.Class.Name) {
 		case "barbarian":
-			ac = 10 + dexMod + character.GetAbilityModificator("CON")
+			ac = 10 + dexMod + c.GetAbilityModificator("CON", true)
 		case "monk":
-			ac = 10 + dexMod + character.GetAbilityModificator("WIS")
+			ac = 10 + dexMod + c.GetAbilityModificator("WIS", true)
 		}
 	}
 
@@ -82,4 +68,11 @@ func (character *Character) GetArmorClass() int8 {
 	}
 
 	return ac
+}
+
+func checkDexMod(dexMod int8) int8 {
+	if dexMod > 2 {
+		return 2
+	}
+	return dexMod
 }

@@ -3,20 +3,20 @@ package domain
 import "math"
 import "fmt"
 
-func (character *Character) GetAbilityScore(ability_name string) int8{
-	if value, isMapContainsKey := character.Race.Ability_scores_increase[ability_name]; isMapContainsKey {
-		return character.Ability_scores[ability_name] + value
+func (c *Character) GetAbilityScore(abilityName string, includeAbilityScoresIncrease bool) int8 {
+	if value, isMapContainsKey := c.Race.AbilityScoresIncrease[abilityName]; isMapContainsKey && includeAbilityScoresIncrease {
+		return c.AbilityScores[abilityName] + value
 	}
-	return character.Ability_scores[ability_name]
+	return c.AbilityScores[abilityName]
 }
 
-func (character *Character) GetAbilityModificator(ability_name string) int8{
-	abilityScore := character.GetAbilityScore(ability_name)
-	return int8((math.Floor((float64(abilityScore) - 10) / 2)))
+func (c *Character) GetAbilityModificator(abilityName string, includeAbilityScoresIncrease bool) int8 {
+	abilityScore := c.GetAbilityScore(abilityName, includeAbilityScoresIncrease)
+	return int8(math.Floor((float64(abilityScore) - 10) / 2))
 }
 
-func (character *Character) GetAbilityModificatorString(ability_name string) string{
-	value := character.GetAbilityModificator(ability_name)
+func (c *Character) GetAbilityModificatorString(abilityName string, includeAbilityScoresIncrease bool) string {
+	value := c.GetAbilityModificator(abilityName, includeAbilityScoresIncrease)
 	if value >= 0 {
 		return fmt.Sprintf("+%d", value)
 	}

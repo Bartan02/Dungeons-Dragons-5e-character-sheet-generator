@@ -1,11 +1,11 @@
-package services
+package infrastructure
 
 import (
+	"badamczyk/dnd/domain"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
-	"badamczyk/dnd/domain"
 )
 
 const baseURL = "https://www.dnd5eapi.co/api"

@@ -1,69 +1,110 @@
 package domain
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
-type Character struct{
-	Character_name string `json:"character_name"`
-	Class Class `json:"class"`
-	Level Level `json:"level"`
-	Race Race `json:"race"`
-	Background string `json:"background"`
-	Ability_scores map[string]int8 `json:"ability_scores"`
-	Equipment Equipment `json:"equipment"`
-	LearnedSpells []string `json:"learned_spells"`
-    PreparedSpells []string `json:"prepared_spells"`
-	SpellSlots map[int8]int8 `json:"spell_slots"`
+type Character struct {
+	CharacterName  string          `json:"character_name"`
+	Class          Class           `json:"class"`
+	Level          Level           `json:"level"`
+	Race           Race            `json:"race"`
+	Background     string          `json:"background"`
+	AbilityScores  map[string]int8 `json:"ability_scores"`
+	Equipment      Equipment       `json:"equipment"`
+	LearnedSpells  []string        `json:"learned_spells"`
+	PreparedSpells []string        `json:"prepared_spells"`
+	SpellSlots     map[int8]int8   `json:"spell_slots"`
 }
 
-func NewCharacter(character_name string, race_name string, class_name string, level_number int8, ability_strength int8, ability_dexterity int8, ability_constitution int8, ability_intelligence int8, ability_wisdom int8, ability_charisma int8) Character {
-	class, err := AssignClass(class_name)
+func NewCharacter(characterName string, raceName string, className string, levelNumber int8, abilityStrength int8, abilityDexterity int8, abilityConstitution int8, abilityIntelligence int8, abilityWisdom int8, abilityCharisma int8) Character {
+	class, err := AssignClass(className)
 	checkIfError(&err)
-	race, err := AssignRace(race_name)
+	race, err := AssignRace(raceName)
 	checkIfError(&err)
-	level, err := AssignLevel(level_number)
+	level, err := AssignLevel(levelNumber)
 	checkIfError(&err)
-	return Character{
-		Character_name: character_name,
-		Class: class,
-		Level: level,
-		Race: race,
-		Background: "acolyte",
-		Ability_scores: map[string]int8{
-			"STR": ability_strength,
-			"DEX": ability_dexterity,
-			"CON": ability_constitution,
-			"INT": ability_intelligence,
-			"WIS": ability_wisdom,
-			"CHA": ability_charisma,
+	newCharacter := Character{
+		CharacterName: characterName,
+		Class:         class,
+		Level:         level,
+		Race:          race,
+		Background:    "acolyte",
+		AbilityScores: map[string]int8{
+			"STR": abilityStrength,
+			"DEX": abilityDexterity,
+			"CON": abilityConstitution,
+			"INT": abilityIntelligence,
+			"WIS": abilityWisdom,
+			"CHA": abilityCharisma,
 		},
-		SpellSlots: GetSpellSlots(class_name, level_number),
+		SpellSlots: GetSpellSlots(className, levelNumber),
 	}
+	return newCharacter
 }
 
-func (character *Character) GetInitiative() int8 {
-	return character.GetAbilityModificator("DEX")
+func (c *Character) GetInitiative() int8 {
+	return c.GetAbilityModificator("DEX", true)
 }
 
-func (character *Character) GetPassivePerception() int8 {
-	wisMod := character.GetAbilityModificator("WIS")
-	profBonus := character.Level.GetProficiencyBonus()
-	if character.HasSkill("perception") {
+func (c *Character) GetPassivePerception() int8 {
+	wisMod := c.GetAbilityModificator("WIS", true)
+	profBonus := c.Level.GetProficiencyBonus()
+	if c.Class.HasSkill("perception") {
 		return 10 + wisMod + profBonus
 	}
 	return 10 + wisMod
 }
 
-func checkIfError(err *error){
-	if *err != nil {
-		panic(*err)
+func (c *Character) GetSpellcastingAbilityFullName() string {
+	switch strings.ToLower(c.Class.Name) {
+	case "wizard":
+		return "intelligence"
+	case "cleric", "druid":
+		return "wisdom"
+	case "sorcerer", "warlock", "bard":
+		return "charisma"
+	default:
+		return ""
 	}
 }
 
-func (character *Character) HasSkill(skill string) bool {
-	for _, s := range character.Class.Skills {
-		if strings.EqualFold(s, skill) {
-			return true
-		}
+func (c *Character) GetSpellcastingAbility() string {
+	switch strings.ToLower(c.Class.Name) {
+	case "wizard":
+		return "INT"
+	case "cleric", "druid":
+		return "WIS"
+	case "sorcerer", "warlock", "bard":
+		return "CHA"
+	default:
+		return ""
 	}
-	return false
+}
+
+func (c *Character) GetSpellSaveDC() int8 {
+	ability := c.GetSpellcastingAbility()
+	if ability == "" {
+		return 0
+	}
+	return 8 + c.Level.GetProficiencyBonus() + c.GetAbilityModificator(ability, true)
+}
+
+func (c *Character) GetSpellAttackBonusString() string {
+	ability := c.GetSpellcastingAbility()
+	if ability == "" {
+		return "+0"
+	}
+	value := c.Level.GetProficiencyBonus() + c.GetAbilityModificator(ability, true)
+	if value >= 0 {
+		return fmt.Sprintf("+%d", value)
+	}
+	return fmt.Sprint(value)
+}
+
+func checkIfError(err *error) {
+	if *err != nil {
+		panic(*err)
+	}
 }

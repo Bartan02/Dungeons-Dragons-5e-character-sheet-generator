@@ -3,95 +3,108 @@ package domain
 import "fmt"
 import "strings"
 
-type Race struct{
-	Name string
-	Ability_scores_increase map[string]int8
+type Race struct {
+	Name                  string
+	AbilityScoresIncrease map[string]int8
 }
 
-func AssignRace(race_name string) (Race, error){
+func AssignRace(raceName string) (Race, error) {
 	var name string
-	ability_scores_increase := make(map[string]int8)
-	race_name = strings.ToLower(race_name)
-	switch race_name {
-		case "dwarf": {
+	abilityScoresIncrease := make(map[string]int8)
+	raceName = strings.ToLower(raceName)
+	switch raceName {
+	case "dwarf":
+		{
 			name = "dwarf"
-			ability_scores_increase["CON"] = 2
-			break;
+			abilityScoresIncrease["CON"] = 2
+			break
 		}
-		case "hill dwarf": {
+	case "hill dwarf":
+		{
 			name = "hill dwarf"
-			ability_scores_increase["CON"] = 2
-			ability_scores_increase["WIS"] = 1
-			break;
+			abilityScoresIncrease["CON"] = 2
+			abilityScoresIncrease["WIS"] = 1
+			break
 		}
-		case "elf": {
+	case "elf":
+		{
 			name = "elf"
-			ability_scores_increase["DEX"] = 2
-			break;
+			abilityScoresIncrease["DEX"] = 2
+			break
 		}
-		case "high elf": {
+	case "high elf":
+		{
 			name = "high elf"
-			ability_scores_increase["DEX"] = 2
-			ability_scores_increase["INT"] = 1
-			break;
+			abilityScoresIncrease["DEX"] = 2
+			abilityScoresIncrease["INT"] = 1
+			break
 		}
-		case "halfling": {
+	case "halfling":
+		{
 			name = "halfling"
-			ability_scores_increase["DEX"] = 2
-			break;
+			abilityScoresIncrease["DEX"] = 2
+			break
 		}
-		case "lightfoot halfling": {
+	case "lightfoot halfling":
+		{
 			name = "lightfoot halfling"
-			ability_scores_increase["CHA"] = 1
-			ability_scores_increase["DEX"] = 2
-			break;
+			abilityScoresIncrease["CHA"] = 1
+			abilityScoresIncrease["DEX"] = 2
+			break
 		}
-		case "human": {
+	case "human":
+		{
 			name = "human"
-			ability_scores_increase["CON"] = 1
-			ability_scores_increase["DEX"] = 1
-			ability_scores_increase["STR"] = 1
-			ability_scores_increase["INT"] = 1
-			ability_scores_increase["WIS"] = 1
-			ability_scores_increase["CHA"] = 1
-			break;
+			abilityScoresIncrease["CON"] = 1
+			abilityScoresIncrease["DEX"] = 1
+			abilityScoresIncrease["STR"] = 1
+			abilityScoresIncrease["INT"] = 1
+			abilityScoresIncrease["WIS"] = 1
+			abilityScoresIncrease["CHA"] = 1
+			break
 		}
-		case "dragonborn": {
+	case "dragonborn":
+		{
 			name = "dragonborn"
-			ability_scores_increase["STR"] = 2
-			ability_scores_increase["CHA"] = 1
-			break;
+			abilityScoresIncrease["STR"] = 2
+			abilityScoresIncrease["CHA"] = 1
+			break
 		}
-		case "gnome": {
+	case "gnome":
+		{
 			name = "gnome"
-			ability_scores_increase["INT"] = 2
-			break;
+			abilityScoresIncrease["INT"] = 2
+			break
 		}
-		case "half elf": {
+	case "half elf":
+		{
 			name = "half elf"
-			ability_scores_increase["DEX"] = 1
-			ability_scores_increase["STR"] = 1
-			ability_scores_increase["CHA"] = 2
-			break;
+			abilityScoresIncrease["DEX"] = 1
+			abilityScoresIncrease["STR"] = 1
+			abilityScoresIncrease["CHA"] = 2
+			break
 		}
-		case "half orc": {
+	case "half orc":
+		{
 			name = "half orc"
-			ability_scores_increase["CON"] = 1
-			ability_scores_increase["STR"] = 2
-			break;
+			abilityScoresIncrease["CON"] = 1
+			abilityScoresIncrease["STR"] = 2
+			break
 		}
-		case "tiefling": {
+	case "tiefling":
+		{
 			name = "tiefling"
-			ability_scores_increase["INT"] = 1
-			ability_scores_increase["CHA"] = 2
-			break;
+			abilityScoresIncrease["INT"] = 1
+			abilityScoresIncrease["CHA"] = 2
+			break
 		}
-		default:{
-			return Race{}, fmt.Errorf("%q race does not exist! Please type existing race", race_name) 
+	default:
+		{
+			return Race{}, fmt.Errorf("%q race does not exist! Please type existing race", raceName)
 		}
-	} 
+	}
 	return Race{
-		Name: name,
-		Ability_scores_increase: ability_scores_increase,
+		Name:                  name,
+		AbilityScoresIncrease: abilityScoresIncrease,
 	}, nil
 }

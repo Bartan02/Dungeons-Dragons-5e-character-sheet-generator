@@ -5,138 +5,165 @@ import (
 	"strings"
 )
 
-type Class struct{
-	Name string
-	Allowed_armor []string
-	Allowed_weapons []string
-	Allowed_tools []string
-	Saving_throws []string
-	Skills []string
+type Class struct {
+	Name           string
+	AllowedArmor   []string
+	AllowedWeapons []string
+	AllowedTools   []string
+	SavingThrows   []string
+	Skills         []string
 }
 
-func AssignClass(class_name string) (Class, error){
+func AssignClass(className string) (Class, error) {
 	var name string
-	var allowed_armor, allowed_weapons, allowed_tools, saving_throws, skills []string
-	class_name = strings.ToLower(class_name)
-	switch class_name {
-		case "barbarian": {
+	var allowedArmor, allowedWeapons, allowedTools, savingThrows, skills []string
+	className = strings.ToLower(className)
+	switch className {
+	case "barbarian":
+		{
 			name = "barbarian"
-			allowed_armor = []string{"light armor", "medium armor", "shields"}
-			allowed_weapons = []string{"simple weapons", "martial weapons"}
-			allowed_tools = []string{}
-			saving_throws = []string{"STR", "CON"}
+			allowedArmor = []string{"light armor", "medium armor", "shields"}
+			allowedWeapons = []string{"simple weapons", "martial weapons"}
+			allowedTools = []string{}
+			savingThrows = []string{"STR", "CON"}
 			skills = []string{"animal handling", "athletics", "insight", "religion"}
-			break;
+			break
 		}
-		case "bard": {
+	case "bard":
+		{
 			name = "bard"
-			allowed_armor = []string{"light armor"}
-			allowed_weapons = []string{"simple weapons", "hand crossbows", "longswords", "rapiers", "shortswords"}
-			allowed_tools = []string{}
-			saving_throws = []string{"DEX", "CHA"}
+			allowedArmor = []string{"light armor"}
+			allowedWeapons = []string{"simple weapons", "hand crossbows", "longswords", "rapiers", "shortswords"}
+			allowedTools = []string{}
+			savingThrows = []string{"DEX", "CHA"}
 			skills = []string{"acrobatics", "animal handling", "arcana", "athletics", "deception", "history", "insight", "intimidation", "investigation", "medicine", "nature", "perception", "performance", "persuasion", "religion", "sleight of hand", "stealth", "survival"}
-			break;
+			break
 		}
-		case "cleric": {
+	case "cleric":
+		{
 			name = "cleric"
-			allowed_armor = []string{"light armor", "medium armor", "shields"}
-			allowed_weapons = []string{"simple weapons"}
-			allowed_tools = []string{}
-			saving_throws = []string{"WIS", "CHA"}
+			allowedArmor = []string{"light armor", "medium armor", "shields"}
+			allowedWeapons = []string{"simple weapons"}
+			allowedTools = []string{}
+			savingThrows = []string{"WIS", "CHA"}
 			skills = []string{"history", "insight", "insight", "religion"}
-			break;
+			break
 		}
-		case "druid": {
+	case "druid":
+		{
 			name = "druid"
-			allowed_armor = []string{"light armor", "medium armor", "shields"}
-			allowed_weapons = []string{"lubs", "daggers", "darts", "javelins",	"maces", "quarterstaffs", "scimitars", "sickles", "slings", "spears"}
-			allowed_tools = []string{"herbalism	kit"}
-			saving_throws = []string{"INT", "WIS"}
+			allowedArmor = []string{"light armor", "medium armor", "shields"}
+			allowedWeapons = []string{"lubs", "daggers", "darts", "javelins", "maces", "quarterstaffs", "scimitars", "sickles", "slings", "spears"}
+			allowedTools = []string{"herbalism	kit"}
+			savingThrows = []string{"INT", "WIS"}
 			skills = []string{"arcana", "animal handling", "insight", "medicine", "nature", "perception", "religion", "survival"}
-			break;
+			break
 		}
-		case "fighter": {
+	case "fighter":
+		{
 			name = "fighter"
-			allowed_armor = []string{"all armor", "shields"}
-			allowed_weapons = []string{"simple weapons", "martial weapons"}
-			allowed_tools = []string{}
-			saving_throws = []string{"STR", "CON"}
+			allowedArmor = []string{"all armor", "shields"}
+			allowedWeapons = []string{"simple weapons", "martial weapons"}
+			allowedTools = []string{}
+			savingThrows = []string{"STR", "CON"}
 			skills = []string{"acrobatics", "animal handling", "insight", "religion"}
-			break;
+			break
 		}
-		case "monk": {
+	case "monk":
+		{
 			name = "monk"
-			allowed_armor = []string{}
-			allowed_weapons = []string{"simple weapons", "shortswords"}
-			allowed_tools = []string{}
-			saving_throws = []string{"STR", "DEX"}
+			allowedArmor = []string{}
+			allowedWeapons = []string{"simple weapons", "shortswords"}
+			allowedTools = []string{}
+			savingThrows = []string{"STR", "DEX"}
 			skills = []string{"acrobatics", "athletics", "insight", "religion"}
-			break;
+			break
 		}
-		case "paladin": {
+	case "paladin":
+		{
 			name = "paladin"
-			allowed_armor = []string{"all armor", "shields"}
-			allowed_weapons = []string{"simple weapons", "martial weapons"}
-			allowed_tools = []string{}
-			saving_throws = []string{"WIS", "CHA"}
+			allowedArmor = []string{"all armor", "shields"}
+			allowedWeapons = []string{"simple weapons", "martial weapons"}
+			allowedTools = []string{}
+			savingThrows = []string{"WIS", "CHA"}
 			skills = []string{"athletics", "insight", "insight", "religion"}
-			break;
+			break
 		}
-		case "ranger": {
+	case "ranger":
+		{
 			name = "ranger"
-			allowed_armor = []string{"light armor", "medium armor", "shields"}
-			allowed_weapons = []string{"simple weapons", "martial weapons"}
-			allowed_tools = []string{}
-			saving_throws = []string{"STR", "DEX"}
+			allowedArmor = []string{"light armor", "medium armor", "shields"}
+			allowedWeapons = []string{"simple weapons", "martial weapons"}
+			allowedTools = []string{}
+			savingThrows = []string{"STR", "DEX"}
 			skills = []string{"animal handling", "athletics", "insight", "investigation", "nature", "perception", "stealth", "survival"}
-			break;
+			break
 		}
-		case "rogue": {
+	case "rogue":
+		{
 			name = "rogue"
-			allowed_armor = []string{"light armor"}
-			allowed_weapons = []string{"simple weapons", "hand crossbows", "longswords", "rapiers", "shortswords"}
-			allowed_tools = []string{"thieves’ tools"}
-			saving_throws = []string{"DEX", "INT"}
+			allowedArmor = []string{"light armor"}
+			allowedWeapons = []string{"simple weapons", "hand crossbows", "longswords", "rapiers", "shortswords"}
+			allowedTools = []string{"thieves’ tools"}
+			savingThrows = []string{"DEX", "INT"}
 			skills = []string{"acrobatics", "athletics", "deception", "insight", "insight", "religion"}
-			break;
+			break
 		}
-		case "sorcerer": {
+	case "sorcerer":
+		{
 			name = "sorcerer"
-			allowed_armor = []string{}
-			allowed_weapons = []string{"daggers", "darts", "slings", "quarterstaffs", "light crossbows"}
-			allowed_tools = []string{}
-			saving_throws = []string{"CON", "CHA"}
-			skills = []string{"arcana", "deception", "insight", "intimidation", "persuasion", "religion",}
-			break;
+			allowedArmor = []string{}
+			allowedWeapons = []string{"daggers", "darts", "slings", "quarterstaffs", "light crossbows"}
+			allowedTools = []string{}
+			savingThrows = []string{"CON", "CHA"}
+			skills = []string{"arcana", "deception", "insight", "intimidation", "persuasion", "religion"}
+			break
 		}
-		case "warlock": {
+	case "warlock":
+		{
 			name = "warlock"
-			allowed_armor = []string{"light armor"}
-			allowed_weapons = []string{"simple weapons"}
-			allowed_tools = []string{}
-			saving_throws = []string{"WIS", "CHA"}
+			allowedArmor = []string{"light armor"}
+			allowedWeapons = []string{"simple weapons"}
+			allowedTools = []string{}
+			savingThrows = []string{"WIS", "CHA"}
 			skills = []string{"arcana", "deception", "insight", "religion"}
-			break;
+			break
 		}
-		case "wizard": {
+	case "wizard":
+		{
 			name = "wizard"
-			allowed_armor = []string{}
-			allowed_weapons = []string{"daggers", "darts", "slings", "quarterstaffs", "light crossbows"}
-			allowed_tools = []string{}
-			saving_throws = []string{"INT", "WIS"}
-			skills = []string{"arcana", "history", "insight", "religion",}
-			break;
+			allowedArmor = []string{}
+			allowedWeapons = []string{"daggers", "darts", "slings", "quarterstaffs", "light crossbows"}
+			allowedTools = []string{}
+			savingThrows = []string{"INT", "WIS"}
+			skills = []string{"arcana", "history", "insight", "religion"}
+			break
 		}
-		default:{
-			return Class{}, fmt.Errorf("%q class does not exist! Please type existing class", class_name) 
+	default:
+		{
+			return Class{}, fmt.Errorf("%q class does not exist! Please type existing class", className)
 		}
-	} 
+	}
 	return Class{
-		Name: name,
-		Allowed_armor: allowed_armor,
-		Allowed_weapons: allowed_weapons,
-		Allowed_tools: allowed_tools,
-		Saving_throws: saving_throws,
-		Skills: skills,
+		Name:           name,
+		AllowedArmor:   allowedArmor,
+		AllowedWeapons: allowedWeapons,
+		AllowedTools:   allowedTools,
+		SavingThrows:   savingThrows,
+		Skills:         skills,
 	}, nil
+}
+
+func (c *Class) IsSpellcaster() bool {
+	class := strings.ToLower(c.Name)
+	return class == "wizard" || class == "sorcerer" || class == "cleric" || class == "druid" || class == "bard" || class == "warlock"
+}
+
+func (c *Class) HasSkill(skill string) bool {
+	for _, s := range c.Skills {
+		if strings.EqualFold(s, skill) {
+			return true
+		}
+	}
+	return false
 }

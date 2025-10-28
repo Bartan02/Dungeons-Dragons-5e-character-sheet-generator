@@ -1,47 +1,48 @@
 package services
 
 import (
-	"fmt"
 	"badamczyk/dnd/domain"
+	"badamczyk/dnd/infrastructure"
+	"fmt"
 )
 
 func EquipItem(characterName, weaponName, armorName, shieldName, slot string, useApi bool) error {
-	character, err := LoadCharacter(characterName)
+	character, err := infrastructure.LoadCharacter(characterName)
 	if err != nil {
 		return err
 	}
 
-	if weaponName != "" {
-		var weapon domain.Weapon
-		weapon.Name = weaponName
+	switch {
+	case weaponName != "":
+		weapon := domain.Weapon{Name: weaponName}
 		if useApi {
-			weapon, err = FetchWeaponFromAPI(weapon)
+			weapon, err = infrastructure.FetchWeaponFromAPI(weapon)
 			if err != nil {
 				return err
 			}
-		} 
-
+		}
 		if err := character.EquipWeapon(weapon, slot); err != nil {
 			return err
 		}
-	} else if armorName != "" {
-		var armor domain.Armor
-		armor.Name = armorName
+
+	case armorName != "":
+		armor := domain.Armor{Name: armorName}
 		if useApi {
-			armor, err = FetchArmorFromAPI(armor)
+			armor, err = infrastructure.FetchArmorFromAPI(armor)
 			if err != nil {
 				return err
 			}
 		}
-
 		character.EquipArmor(armor)
-	} else if shieldName != "" {
+
+	case shieldName != "":
 		character.EquipShield(shieldName)
-	} else {
+
+	default:
 		return fmt.Errorf("must specify one of -weapon, -armor, or -shield")
 	}
 
-	if err := SaveCharacter(*character); err != nil {
+	if err := infrastructure.SaveCharacter(*character); err != nil {
 		return fmt.Errorf("failed to save updated character: %w", err)
 	}
 
