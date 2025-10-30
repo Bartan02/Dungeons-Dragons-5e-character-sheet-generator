@@ -16,6 +16,7 @@ type Character struct {
 	LearnedSpells  []string        `json:"learned_spells"`
 	PreparedSpells []string        `json:"prepared_spells"`
 	SpellSlots     map[int8]int8   `json:"spell_slots"`
+	HitPoints      int8            `json:"hit_points"`
 }
 
 func NewCharacter(characterName string, raceName string, className string, levelNumber int8, abilityStrength int8, abilityDexterity int8, abilityConstitution int8, abilityIntelligence int8, abilityWisdom int8, abilityCharisma int8) Character {
@@ -41,6 +42,7 @@ func NewCharacter(characterName string, raceName string, className string, level
 		},
 		SpellSlots: GetSpellSlots(className, levelNumber),
 	}
+	newCharacter.HitPoints = newCharacter.GetHitPoints()
 	return newCharacter
 }
 
@@ -101,6 +103,36 @@ func (c *Character) GetSpellAttackBonusString() string {
 		return fmt.Sprintf("+%d", value)
 	}
 	return fmt.Sprint(value)
+}
+
+func (c *Character) GetHitPoints() int8 {
+	con := c.GetAbilityModificator("CON", false)
+
+	hitDie := int8(0)
+	fixed := int8(0)
+
+	switch strings.ToLower(c.Class.Name) {
+	case "barbarian":
+		hitDie, fixed = 12, 7
+		break
+	case "fighter", "paladin", "ranger":
+		hitDie, fixed = 10, 6
+		break
+	case "bard", "cleric", "druid", "monk", "rogue", "warlock":
+		hitDie, fixed = 8, 5
+		break
+	case "sorcerer", "wizard":
+		hitDie, fixed = 6, 4
+		break
+	default:
+		hitDie, fixed = 8, 5
+	}
+
+	hp := hitDie + con
+	if c.Level.Level > 1 {
+		hp += (c.Level.Level - 1) * (fixed + con)
+	}
+	return hp
 }
 
 func checkIfError(err *error) {

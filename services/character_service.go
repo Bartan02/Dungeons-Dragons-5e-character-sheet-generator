@@ -68,6 +68,7 @@ func ViewCharacter(name string) {
 	fmt.Printf("Armor class: %d\n", character.GetArmorClass())
 	fmt.Printf("Initiative bonus: %d\n", character.GetInitiative())
 	fmt.Printf("Passive perception: %d\n", character.GetPassivePerception())
+	fmt.Printf("Hit Points: %d\n", character.GetHitPoints())
 }
 
 func ListCharacters() {

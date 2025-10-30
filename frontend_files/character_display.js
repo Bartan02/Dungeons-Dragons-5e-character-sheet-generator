@@ -205,6 +205,8 @@ async function loadCharacter(name) {
 
     document.querySelector(".attacksandspellcasting textarea").value = spellText.trim();
 
+    // --- HIT POINTS ---
+    document.getElementsByName("currenthp")[0].value = character.hit_points || "";
   } catch (err) {
     console.error("Failed to load character:", err);
   }
